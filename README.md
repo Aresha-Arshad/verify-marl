@@ -41,7 +41,7 @@ The check prices come from how long each check actually took on the GPU. One ext
 
 ## AI tools
 
-We used Claude (Anthropic) to help write the data notebooks, `extract.py`, `build_table.py`, the tests, notebook 03 and this README. The environment in notebook 03 is based on an earlier notebook by Adhri.
+We used Claude (Anthropic) to help write the data notebooks, `extract.py`, `build_table.py`, the tests, notebook 03 and this README. 
 
 ## References
 
