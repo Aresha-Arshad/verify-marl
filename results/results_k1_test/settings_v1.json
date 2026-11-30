@@ -1,0 +1,27 @@
+{
+  "DATA_VERSION": "v1",
+  "QUICK": false,
+  "EPISODES": 100000,
+  "SEEDS": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "ALPHA": 0.05,
+  "BETA": 0.025,
+  "SC_RESOLUTION": "raw",
+  "JUDGE_RESOLUTION": "quantile",
+  "MAIN_MODE": "iql",
+  "SC_ATTEMPTS": 1,
+  "USE_CALIBRATED_COSTS": true,
+  "cost_c": 0.02,
+  "cost_r": 0.030809859154929578,
+  "cost_pass": 0.01,
+  "r_correct": 1.0,
+  "r_false_reject": -1.0,
+  "r_false_accept": -1.5,
+  "r_timeout": -1.0,
+  "max_turns": 6
+}
