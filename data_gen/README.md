@@ -5,5 +5,3 @@
 3. Download `generations.jsonl` and `judgments.jsonl` from `MyDrive/verify-marl/` into `data/`.
 4. `python data_gen/build_table.py --data-dir data --version v1` (local, CPU) builds `data/cache_v1.parquet`.
 
-Both notebooks are resumable. Set `PILOT = True` in 01 for the 50-question pilot, then `False` for the full run.
-Completions 0-1 are candidates; 2-6 are candidate 0's extra attempts; 7-11 are candidate 1's.
