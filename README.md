@@ -1,7 +1,5 @@
 # Learning When to Verify
 
-Our COMP 5801 project (Aresha Arshad and Adhri Paul).
-
 ## What this is about
 
 Chatbots are often trained on labels produced by another AI instead of by people. The problem is that the AI grader can be fooled: a long, confident answer often gets a high score even when it's wrong. You can check answers more carefully, but every check costs compute.
@@ -22,22 +20,12 @@ We don't train any language model. All the model outputs are generated once and 
 
 ## Running it
 
-If you just want to re-run the experiments, you don't need a GPU, since the data is already here. Install the packages with `pip install -r requirements.txt`, open `experiments/03_marl_experiments(v1).ipynb` in Jupyter or Colab, and run all cells. The main settings are in the first cell. In Colab, the notebook expects the data in `MyDrive/verify-marl`.
-
-Rebuilding the data from scratch takes a few hours on a free Colab T4: run notebook 01, then 02, then `python data_gen/build_table.py --data-dir data --version v1`.
+If you just want to re-run the experiments, install the packages with `pip install -r requirements.txt`, open `experiments/03_marl_experiments(v1).ipynb` in Jupyter or Colab, and run all cells. The main settings are in the first cell. In Colab, the notebook expects the data in `MyDrive/verify-marl`. Rebuilding the data from scratch takes a few hours on a free Colab T4: run notebook 01, then 02, then `python data_gen/build_table.py --data-dir data --version v1`.
 
 ## The data
 
-We used 500 GSM8K questions: 300 for training and 75 for validation (both from GSM8K's training split), and 125 for testing (from its test split). Each question has two candidate answers to label, giving 600, 150 and 250 answers.
+We used 500 GSM8K questions: 300 for training and 75 for validation (both from GSM8K's training split), and 125 for testing (from its test split). Each question has two candidate answers to label, giving 600, 150 and 250 answers. The check prices come from how long each check actually took on the GPU. One extra attempt costs 0.02 and one judge call costs 0.031. We'd originally assumed the judge would be the expensive one, but it turned out to be about three times cheaper than a full five-attempt self-consistency check.
 
-The check prices come from how long each check actually took on the GPU. One extra attempt costs 0.02 and one judge call costs 0.031. We'd originally assumed the judge would be the expensive one, but it turned out to be about three times cheaper than a full five-attempt self-consistency check.
-
-## What we found
-
-- The judge really does over-trust long answers, which is the same problem the HRLAIF paper describes.
-- A second opinion only pays off when the first check is weak. With five self-consistency attempts, the judge almost never changes a decision. With one attempt, adding the judge improves the reward by about 0.13 on validation.
-- When the judge does matter, the two agents work well together. On validation, the team scored 0.655, compared with 0.560 and 0.506 for either agent alone, and about the same as a single agent that sees everything (0.663). They also came up with their own routine: ask the judge first, and if it's unsure, ask the teammate to check. Letting them invent their own notes didn't clearly beat fixed notes or no notes, and hysteretic Q-learning didn't help.
-- The test set didn't go the way validation did. The test questions turned out to be harder for the model (53% of answers correct, against 75% in training), and on them every method that used the judge did worse than plain self-consistency (test reward 0.668). Our best guess is that the judge's soft spot for convincing-looking answers hurts more when wrong answers are common. The team still beat judge-only labeling, which is basically standard RLAIF: 82% accuracy against 77%, and fewer wrong answers accepted. The test set is small (250 answers), though, so a lot of the differences fall within the error bars.
 
 ## AI tools
 
