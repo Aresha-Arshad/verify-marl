@@ -1,36 +1,48 @@
 # Learning When to Verify
 
-## What this is about
+AI graders can be fooled by long, confident answers, and every extra check costs compute. We ask when a check is worth paying for, and who should do it.
 
-Chatbots are often trained on labels produced by another AI instead of by people. The problem is that the AI grader can be fooled: a long, confident answer often gets a high score even when it's wrong. You can check answers more carefully, but every check costs compute.
+Two agents label a small model's GSM8K answers as correct or wrong. The Correctness agent can pay to compare the answer with extra attempts at the same problem (self-consistency). The Reasoning agent can pay for a bigger model's score from 1 to 10 (the judge). They take turns, can pass the answer with a short message, and learn with Q-learning from a shared score: +1 for a correct label, −1 for rejecting a right answer, −1.5 for accepting a wrong one, minus check costs. All model outputs are generated once and saved, so the learning runs on a CPU in minutes. We ran everything twice: with one extra attempt and with five.
 
-So we asked a simple question: for each answer, is an extra check worth paying for, and who should do it?
+## Repo
+- `data_gen/`: `01_generate.ipynb` (Qwen2.5-1.5B, 12 solutions per question), `02_judge.ipynb` (Qwen2.5-7B scores), `build_table.py` (one row per answer). The two notebooks need a Colab GPU.
+- `verify/extract.py`: reads the final number from a solution; tests are in `tests/`.
+- `experiments/03_marl_experiments(v1).ipynb` and `(v5).ipynb`: the environment, agents, baselines and all experiments, with one and five attempts. They differ only in `SC_ATTEMPTS` and `DATA_VERSION`.
+- `data/`: generations, judge scores, split, timings and the tables (`cache_v1.parquet`, `cache_v5.parquet`).
+- `results/`: tables and figures from each run.
 
-We set up two agents that label math answers as correct or wrong. One of them (the Correctness agent) can re-run the problem with the same model and see whether it gets the same number. That's self-consistency. The other (the Reasoning agent) can ask a bigger model to score the answer from 1 to 10. They take turns, can pass the answer to each other with a short note, and learn with Q-learning from a shared score: +1 for a correct label, −1 for rejecting a correct answer, −1.5 for accepting a wrong one, minus whatever their checks cost.
+## Run
+- **Locally:** `pip install -r requirements.txt`, open notebook 03 from inside `experiments/`, and run all cells.
+- **In Colab:** put `data/` contents in `MyDrive/verify-marl/` and the `data_gen/` and `verify/` folders in `MyDrive/verify-marl/code/`.
+- **Quick check:** set `QUICK = True` in the first cell.
 
-We don't train any language model. All the model outputs are generated once and saved, so the agents can practise on them as often as they like, and the learning part runs on a laptop in a few minutes.
+Results are saved to `results/` with the version in each CSV name. Figure names don't include the version, so save them before running the other version. The split uses seed 42; training uses seeds 0-4.
 
-## What's in the repo
+**Rebuilding the data** takes a few hours on a Colab T4. Run notebook 01, then 02, then `python data_gen/build_table.py --data-dir data --version v1` (and the same with `v5`).
 
-- `data_gen/` builds the data. `01_generate.ipynb` gets Qwen2.5-1.5B to write 12 solutions for each GSM8K question, `02_judge.ipynb` gets Qwen2.5-7B to score the candidate answers, and `build_table.py` puts everything into one table. The two notebooks need a Colab GPU.
-- `verify/extract.py` pulls the final number out of a solution (things like `\boxed{1,200}` or "the answer is $18"). `tests/` has the test cases for it.
-- `experiments/03_marl_experiments(v1).ipynb` is the main notebook: the environment, the agents, the baselines and every experiment. The saved copy is our final run with 1 self-consistency attempt. `03_marl_experiments(v5).ipynb` is the same notebook run with 5 attempts, which we use for comparison.
-- `data/` has the generated solutions, the judge scores, our train/validation/test split and the final table (`cache_v1.parquet`).
-- `results/` has the tables and figures from each run.
+## Report - code
+Notebook 03 sections:
 
-## Running it
+| Notebook 03 section | Report |
+|---|---|
+| 1–3.5 | data checks: III-B4, Table I, Figs. 5–6 |
+| 4 | rewards: III-C3, Table II |
+| 5 | game: III-C |
+| 6 and 9 | single agent and best-strategy reference: III-D1, III-E5 |
+| 7–8 | agents and training: III-E, Algorithm 1 |
+| 10 | simple rules: III-D1 |
+| 10b | attempt sweep: IV-B, Figs. 3 and 10 |
+| 11–12 | main comparison: IV-C, IV-F, Table IV, Figs. 7–9 |
+| 13 | messages: IV-D, Figs. 4 and 15 |
+| 14 | cost sweep: Figs. 11–12 |
+| 15 | ablations: IV-F, Figs. 13–14 |
+| 16 | length check: IV-E, Table V |
+| 17 | test results: IV-A, Table III |
 
-If you just want to re-run the experiments, install the packages with `pip install -r requirements.txt`, open `experiments/03_marl_experiments(v1).ipynb` in Jupyter or Colab, and run all cells. The main settings are in the first cell. In Colab, the notebook expects the data in `MyDrive/verify-marl`. Rebuilding the data from scratch takes a few hours on a free Colab T4: run notebook 01, then 02, then `python data_gen/build_table.py --data-dir data --version v1`.
-
-## The data
-
-We used 500 GSM8K questions: 300 for training and 75 for validation (both from GSM8K's training split), and 125 for testing (from its test split). Each question has two candidate answers to label, giving 600, 150 and 250 answers. The check prices come from how long each check actually took on the GPU. One extra attempt costs 0.02 and one judge call costs 0.031. We'd originally assumed the judge would be the expensive one, but it turned out to be about three times cheaper than a full five-attempt self-consistency check.
-
+In the code, "notes" are the report's messages, "exact best" is the best-strategy reference, and "hand rule" is the hand-made rule.
 
 ## AI tools
-
-We used Claude (Anthropic) to help write the data notebooks, `extract.py`, `build_table.py`, the tests, notebook 03 and this README. 
+Claude (writing and debugging the notebooks, scripts, tests and this README), ChatGPT (writing and debugging code), Google Colab AI and GitHub Copilot (code suggestions). We reviewed and tested all of it.
 
 ## References
-
-Li et al. 2024 (HRLAIF); Cobbe et al. 2021 (GSM8K); Qwen Team 2024 (Qwen2.5); Wang et al. 2023 (self-consistency); Zheng et al. 2023 (LLM-as-a-judge); Albrecht, Christianos and Schäfer 2024 (Multi-Agent Reinforcement Learning); Matignon et al. 2007 (hysteretic Q-learning); Foerster et al. 2016 (learning to communicate); Janisch, Pevný and Lisý 2019 (classification with costly features).
+See the report. Main sources: Cobbe et al. 2021 (GSM8K), Wang et al. 2023 (self-consistency), Zheng et al. 2023 (LLM-as-a-judge), Matignon et al. 2007 (hysteretic Q-learning), Foerster et al. 2016 (learned communication), Janisch et al. 2020 (costly features).
