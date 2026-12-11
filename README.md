@@ -9,18 +9,18 @@ Two agents label a small model's GSM8K answers as correct or wrong. The Correctn
 - `verify/extract.py`: reads the final number from a solution; tests are in `tests/`.
 - `experiments/03_marl_experiments(v1).ipynb` and `(v5).ipynb`: the environment, agents, baselines and all experiments, with one and five attempts. They differ only in `SC_ATTEMPTS` and `DATA_VERSION`.
 - `data/`: generations, judge scores, split, timings and the tables (`cache_v1.parquet`, `cache_v5.parquet`).
-- `results/`: tables and figures from each run.
+- `results/results_k1_test/` and `results/results_k5_test/`: every table and figure from the one- and five-attempt runs (the numbers in the report).
 
 ## Run
 - **Locally:** `pip install -r requirements.txt`, open notebook 03 from inside `experiments/`, and run all cells.
 - **In Colab:** put `data/` contents in `MyDrive/verify-marl/` and the `data_gen/` and `verify/` folders in `MyDrive/verify-marl/code/`.
 - **Quick check:** set `QUICK = True` in the first cell.
 
-Results are saved to `results/` with the version in each CSV name. Figure names don't include the version, so save them before running the other version. The split uses seed 42; training uses seeds 0-4.
+Each run takes about two minutes on a CPU, and running either notebook reproduces the CSVs in `results/` exactly. Results are saved to `results/` with the version in each CSV name. Figure names don't include the version, so save them before running the other version. The split uses seed 42; training uses seeds 0-4.
 
 **Rebuilding the data** takes a few hours on a Colab T4. Run notebook 01, then 02, then `python data_gen/build_table.py --data-dir data --version v1` (and the same with `v5`).
 
-## Report - code
+## Report ↔ code
 Notebook 03 sections:
 
 | Notebook 03 section | Report |
