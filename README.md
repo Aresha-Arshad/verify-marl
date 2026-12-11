@@ -20,7 +20,7 @@ Each run takes about two minutes on a CPU, and running either notebook reproduce
 
 **Rebuilding the data** takes a few hours on a Colab T4. Run notebook 01, then 02, then `python data_gen/build_table.py --data-dir data --version v1` (and the same with `v5`).
 
-## Report ↔ code
+## Report - code
 Notebook 03 sections:
 
 | Notebook 03 section | Report |
